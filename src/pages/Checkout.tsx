@@ -1,4 +1,3 @@
-// src/pages/Checkout.tsx
 import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import axios from 'axios';
@@ -12,54 +11,66 @@ export default function Checkout({ onBack }: { onBack: () => void }) {
 
   const handleOrder = async () => {
     try {
-      await axios.post('/api/orders', {
-        items: cart,
-        totalAmount: total,
-        trxId: trxId
-      });
+      const token = localStorage.getItem('token');
+      
+      await axios.post(
+        '/api/orders', 
+        { items: cart, totalAmount: total, trxId },
+        { headers: { Authorization: `Bearer ${token}` } } // Send token to backend
+      );
+      
       setMessage('Order placed successfully! We will verify your bKash TrxID.');
       clearCart();
-    } catch (err) {
-      setMessage('Error placing order. Check console.');
-      console.error(err);
+    } catch (err: any) {
+      setMessage(err.response?.data?.message || 'Error placing order.');
     }
   };
 
   return (
-    <div style={{ padding: '20px' }}>
-      <button onClick={onBack}>← Back to Products</button>
-      <h2>Checkout</h2>
-      
-      {cart.length === 0 && !message ? (
-        <p>Your cart is empty.</p>
-      ) : (
-        <>
-          <p>Total Amount: <b>{total} BDT</b></p>
+    <div className="min-h-screen bg-gray-50 py-12 px-4">
+      <div className="max-w-2xl mx-auto">
+        <button onClick={onBack} className="text-blue-600 hover:underline mb-6 flex items-center font-medium">← Back to Store</button>
+        
+        <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6 border-b pb-4">Checkout</h2>
           
-          <div style={{ border: '1px solid black', padding: '15px', margin: '20px 0', maxWidth: '400px' }}>
-            <h3>Pay via bKash</h3>
-            <p>Send money to: <b>017XXXXXXXX</b> (Personal)</p>
-            <p>Enter your TrxID below:</p>
-            <input 
-              type="text" 
-              value={trxId} 
-              onChange={(e) => setTrxId(e.target.value)} 
-              placeholder="e.g. 9F7A2B1C" 
-              style={{ padding: '8px', width: '100%', marginBottom: '10px' }}
-            />
-          </div>
+          {cart.length === 0 && !message ? (
+            <p className="text-gray-500">Your cart is empty.</p>
+          ) : (
+            <>
+              <div className="flex justify-between items-center mb-8 bg-gray-50 p-4 rounded-lg">
+                <span className="text-lg text-gray-700 font-medium">Total Amount:</span>
+                <span className="text-2xl font-bold text-green-700">{total} BDT</span>
+              </div>
+              
+              <div className="border border-blue-200 bg-blue-50 p-6 rounded-lg mb-8">
+                <h3 className="text-lg font-bold text-blue-900 mb-2">Pay via bKash</h3>
+                <p className="text-blue-800 mb-1">Send money to: <strong className="text-lg">017XXXXXXXX</strong></p>
+                <p className="text-blue-800 text-sm mb-4">(Personal Account)</p>
+                
+                <label className="block text-sm font-medium text-blue-900 mb-2">Enter your TrxID below:</label>
+                <input 
+                  type="text" 
+                  value={trxId} 
+                  onChange={(e) => setTrxId(e.target.value)} 
+                  placeholder="e.g. 9F7A2B1C" 
+                  className="w-full px-4 py-2 border border-blue-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                />
+              </div>
 
-          <button 
-            onClick={handleOrder} 
-            disabled={!trxId || cart.length === 0}
-            style={{ padding: '10px 20px', fontSize: '16px' }}
-          >
-            Submit Order
-          </button>
-        </>
-      )}
-      
-      {message && <p style={{ color: 'green', fontWeight: 'bold' }}>{message}</p>}
+              <button 
+                onClick={handleOrder} 
+                disabled={!trxId || cart.length === 0}
+                className="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Submit Order
+              </button>
+            </>
+          )}
+          
+          {message && <div className="mt-6 p-4 bg-green-100 text-green-800 rounded-lg font-medium">{message}</div>}
+        </div>
+      </div>
     </div>
   );
 }
