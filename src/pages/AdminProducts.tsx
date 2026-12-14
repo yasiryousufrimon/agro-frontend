@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react'; // Added useRef
 import axios from 'axios';
 
 export default function AdminProducts({ onBack }: { onBack: () => void }) {
@@ -6,7 +6,7 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
   const [formData, setFormData] = useState({
     name: '',
     category: 'fertilizer',
-    description: '', // NEW
+    description: '',
     supplier: '',
     size: '1 bigha',
     price: 0,
@@ -15,6 +15,9 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
   });
   const [image, setImage] = useState<File | null>(null);
   const [message, setMessage] = useState('');
+  
+  // Ref to clear the file input visually
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchProducts = async () => {
     const res = await axios.get('/api/products');
@@ -30,7 +33,7 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
       const data = new FormData();
       data.append('name', formData.name);
       data.append('category', formData.category);
-      data.append('description', formData.description); // NEW
+      data.append('description', formData.description);
       data.append('supplier', formData.supplier);
       data.append('isCreditEligible', String(formData.isCreditEligible));
       
@@ -44,9 +47,21 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
       });
       
       setMessage('Product added successfully!');
+      
+      // Reset form fields
       setFormData({ ...formData, name: '', supplier: '', price: 0, description: '' });
       setImage(null);
+      
+      // CLEAR THE FILE INPUT VISUALLY
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+
       fetchProducts();
+      
+      // Optional: clear message after 3 seconds
+      setTimeout(() => setMessage(''), 3000);
+
     } catch (err: any) {
       setMessage(err.response?.data?.message || 'Failed to add product');
     }
@@ -71,13 +86,21 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
 
         {message && <div className="bg-green-100 text-green-800 p-4 rounded-lg mb-6">{message}</div>}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200 h-fit">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+          
+          {/* Add Product Form (Sticky so it stays visible) */}
+          <div className="md:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200 sticky top-6">
             <h2 className="text-xl font-bold mb-4">Add New Product</h2>
             <form onSubmit={handleAddProduct} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
-                <input type="file" accept="image/*" onChange={(e) => setImage(e.target.files ? e.target.files[0] : null)} className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
+                <input 
+                  type="file" 
+                  ref={fileInputRef} // Attach ref here
+                  accept="image/*" 
+                  onChange={(e) => setImage(e.target.files ? e.target.files[0] : null)} 
+                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" 
+                />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
@@ -117,38 +140,42 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
             </form>
           </div>
 
+          {/* Product List with Scrollbar */}
           <div className="md:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-100 text-gray-600 text-sm border-b">
-                  <th className="p-4 font-medium">Product</th>
-                  <th className="p-4 font-medium">Price</th>
-                  <th className="p-4 font-medium">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {products.map(p => (
-                  <tr key={p._id}>
-                    <td className="p-4 flex items-center space-x-4">
-                      {p.imageUrl ? (
-                         <img src={p.imageUrl} alt={p.name} className="w-12 h-12 rounded object-cover border" />
-                      ) : (
-                        <div className="w-12 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">No Img</div>
-                      )}
-                      <div>
-                        <div className="font-bold text-gray-900">{p.name}</div>
-                        <div className="text-sm text-gray-500">{p.supplier}</div>
-                      </div>
-                    </td>
-                    <td className="p-4">{p.variants[0]?.price} BDT</td>
-                    <td className="p-4">
-                      <button onClick={() => handleDelete(p._id)} className="text-red-600 hover:underline text-sm font-medium cursor-pointer">Delete</button>
-                    </td>
+            <div className="max-h-[600px] overflow-y-auto"> {/* ADDED SCROLLBAR HERE */}
+              <table className="w-full text-left border-collapse">
+                <thead className="sticky top-0 bg-gray-100 z-10">
+                  <tr className="text-gray-600 text-sm border-b">
+                    <th className="p-4 font-medium">Product</th>
+                    <th className="p-4 font-medium">Price</th>
+                    <th className="p-4 font-medium">Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-gray-200">
+                  {products.map(p => (
+                    <tr key={p._id}>
+                      <td className="p-4 flex items-center space-x-4">
+                        {p.imageUrl ? (
+                           <img src={p.imageUrl} alt={p.name} className="w-12 h-12 rounded object-cover border" />
+                        ) : (
+                          <div className="w-12 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">No Img</div>
+                        )}
+                        <div>
+                          <div className="font-bold text-gray-900">{p.name}</div>
+                          <div className="text-sm text-gray-500">{p.supplier}</div>
+                        </div>
+                      </td>
+                      <td className="p-4">{p.variants[0]?.price} BDT</td>
+                      <td className="p-4">
+                        <button onClick={() => handleDelete(p._id)} className="text-red-600 hover:underline text-sm font-medium cursor-pointer">Delete</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
+
         </div>
       </div>
     </div>

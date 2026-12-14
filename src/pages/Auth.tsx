@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next'; // Import translation hook
 
 export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin: (user: any) => void }) {
+  const { t, i18n } = useTranslation(); // Initialize translation
+  
   const [isLogin, setIsLogin] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -22,23 +25,20 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
     setError('');
     setSuccessMsg('');
 
-    // Validation for Registration
     if (!isLogin) {
       if (formData.password !== formData.confirmPassword) {
-        return setError('Passwords do not match!');
+        return setError(t('auth.passwordMismatch') || 'Passwords do not match!');
       }
     }
 
     try {
       if (isLogin) {
-        // Login
         const identifier = formData.phone || formData.email; 
         const res = await axios.post('/api/auth/login', { identifier, password: formData.password });
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('user', JSON.stringify(res.data.user));
         onLogin(res.data.user);
       } else {
-        // Register
         await axios.post('/api/auth/register', {
           name: formData.name,
           phone: formData.phone,
@@ -46,10 +46,8 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
           password: formData.password
         });
         
-        // Show beautiful success message
-        setSuccessMsg('Registration successful! Redirecting to login...');
+        setSuccessMsg(t('auth.regSuccess') || 'Registration successful! Redirecting...');
         
-        // Wait 2 seconds, then switch to login mode and clear fields
         setTimeout(() => {
           setIsLogin(true);
           setSuccessMsg('');
@@ -61,14 +59,31 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
     }
   };
 
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language === 'en' ? 'bn' : 'en');
+  };
+
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4">
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center py-12 px-4 relative">
+      
+      {/* Language Toggle Button (Top Right) */}
+      <div className="absolute top-6 right-6">
+        <button 
+          onClick={toggleLanguage} 
+          className="text-sm font-bold bg-white hover:bg-gray-100 text-gray-800 px-4 py-2 rounded-md transition cursor-pointer border border-gray-300 shadow-sm"
+        >
+          {i18n.language === 'en' ? 'বাংলা' : 'English'}
+        </button>
+      </div>
+
       <div className="max-w-md w-full bg-white rounded-xl shadow-md border border-gray-200 p-8 relative overflow-hidden">
         
-        <button onClick={onBack} className="text-gray-500 hover:text-gray-800 mb-6 flex items-center text-sm font-medium transition cursor-pointer">← Back to Store</button>
+        <button onClick={onBack} className="text-gray-500 hover:text-gray-800 mb-6 flex items-center text-sm font-medium transition cursor-pointer">
+          ← {t('auth.backToStore') || 'Back to Store'}
+        </button>
         
         <h2 className="text-2xl font-bold text-gray-900 text-center mb-8">
-          {isLogin ? 'Welcome Back' : 'Create an Account'}
+          {isLogin ? t('auth.welcomeBack') : t('auth.createAccount')}
         </h2>
         
         {/* Error Message */}
@@ -95,7 +110,7 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
           
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.fullName')}</label>
               <input type="text" required onChange={(e) => setFormData({ ...formData, name: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="e.g. Rahim Uddin" />
             </div>
           )}
@@ -103,30 +118,30 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
           {/* Phone & Email Fields */}
           {isLogin ? (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number or Email</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.phoneOrEmail') || 'Phone or Email'}</label>
               <input 
                 type="text" 
                 required 
                 onChange={(e) => setFormData({ ...formData, phone: e.target.value, email: e.target.value })} 
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition" 
-                placeholder="017XXXXXXXX or email@example.com" 
+                placeholder="017XXXXXXXX" 
               />
             </div>
           ) : (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.phone')}</label>
                 <input type="text" required onChange={(e) => setFormData({ ...formData, phone: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="017XXXXXXXX" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.email')}</label>
                 <input type="email" required onChange={(e) => setFormData({ ...formData, email: e.target.value })} className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 outline-none transition" placeholder="email@example.com" />
               </div>
             </>
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Password</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.password')}</label>
             <div className="relative">
               <input 
                 type={showPassword ? "text" : "password"} 
@@ -156,7 +171,7 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
 
           {!isLogin && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">{t('auth.confirmPassword')}</label>
               <div className="relative">
                 <input 
                   type={showConfirmPassword ? "text" : "password"} 
@@ -188,20 +203,20 @@ export default function Auth({ onBack, onLogin }: { onBack: () => void, onLogin:
           {isLogin && (
             <div className="flex justify-end">
               <button type="button" className="text-sm text-blue-600 hover:underline font-medium cursor-pointer">
-                Forgot Password?
+                {t('auth.forgotPass')}
               </button>
             </div>
           )}
 
           <button type="submit" className="w-full bg-blue-600 text-white font-bold py-2.5 rounded-md hover:bg-blue-700 transition mt-2 shadow-sm cursor-pointer">
-            {isLogin ? 'Login' : 'Register'}
+            {isLogin ? t('auth.loginBtn') : t('auth.registerBtn')}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-gray-600 border-t pt-4">
-          {isLogin ? "Don't have an account? " : "Already have an account? "}
+          {isLogin ? `${t('auth.noAccount')} ` : `${t('auth.hasAccount')} `}
           <span onClick={() => { setIsLogin(!isLogin); setError(''); setSuccessMsg(''); setShowPassword(false); setShowConfirmPassword(false); }} className="text-blue-600 font-bold cursor-pointer hover:underline">
-            {isLogin ? 'Register here' : 'Login here'}
+            {isLogin ? t('auth.registerHere') : t('auth.loginHere')}
           </span>
         </p>
       </div>

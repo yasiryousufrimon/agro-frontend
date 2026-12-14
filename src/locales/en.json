@@ -1,0 +1,49 @@
+{
+    "navbar": {
+        "home": "Home",
+        "shop": "Shop",
+        "contact": "Contact",
+        "guide": "Agri Guide",
+        "manageProducts": "Manage Products",
+        "manageOrders": "Manage Orders",
+        "settings": "Settings",
+        "login": "Login / Register",
+        "logout": "Logout",
+        "hello": "Hello"
+    },
+    "home": {
+        "heroTitle": "Quality Agriculture Inputs, Delivered to Your Doorstep.",
+        "heroSubtitle": "Buy authentic fertilizers, seeds, and pesticides from trusted suppliers. We support farmers with credit options and fair prices.",
+        "browseBtn": "Browse Products",
+        "feature1Title": "100% Authentic",
+        "feature1Desc": "Sourced directly from verified suppliers like ACI and Syngenta.",
+        "feature2Title": "Local Delivery",
+        "feature2Desc": "Fast delivery directly to your village or union parishad.",
+        "feature3Title": "Credit Facility",
+        "feature3Desc": "Take inputs now, pay after your harvest with our Baki system.",
+        "loadMore": "Load More Products"
+    },
+    "auth": {
+        "welcomeBack": "Welcome Back",
+        "createAccount": "Create an Account",
+        "fullName": "Full Name",
+        "phone": "Phone Number",
+        "email": "Email Address",
+        "password": "Password",
+        "confirmPassword": "Confirm Password",
+        "loginBtn": "Login",
+        "registerBtn": "Register",
+        "forgotPass": "Forgot Password?",
+        "noAccount": "Don't have an account?",
+        "hasAccount": "Already have an account?",
+        "registerHere": "Register here",
+        "loginHere": "Login here",
+        "backToStore": "Back to Store",
+        "phoneOrEmail": "Phone Number or Email",
+        "regSuccess": "Registration successful! Redirecting to login...",
+        "passwordMismatch": "Passwords do not match!"
+    },
+    "footer": {
+        "copyright": "© 2026 AgroMart BD. Built for the farmers of Bangladesh."
+    }
+}
