@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { useTranslation } from 'react-i18next';
 
 export default function Contact() {
+  const { t } = useTranslation();
   const [info, setInfo] = useState<any>(null);
 
   useEffect(() => {
@@ -13,50 +15,41 @@ export default function Contact() {
   return (
     <div className="bg-gray-50 py-12 px-4 sm:px-6 lg:px-8 flex-grow">
       <div className="max-w-6xl mx-auto">
-        
         <div className="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
           <div className="grid grid-cols-1 md:grid-cols-2">
             
-            {/* LEFT SIDE: Brand Story */}
             <div className="bg-green-700 p-10 lg:p-16 text-white flex flex-col justify-center relative overflow-hidden">
               <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 rounded-full bg-green-600 opacity-50"></div>
-              
               <div className="relative z-10">
-                <h1 className="text-4xl font-extrabold mb-6 leading-tight">Why Farmers Trust<br />AgroMart BD.</h1>
-                <p className="text-green-100 text-lg mb-8 leading-relaxed">
-                  We are not just an online shop. We are your partner in growth. We guarantee 100% authentic products, fair prices, and real support for our farming community.
-                </p>
-                
+                <h1 className="text-4xl font-extrabold mb-6 leading-tight">{t('contact.title')}</h1>
+                <p className="text-green-100 text-lg mb-8 leading-relaxed">{t('contact.subtitle')}</p>
                 <ul className="space-y-4 mb-10">
                   <li className="flex items-center">
                     <span className="bg-green-500 p-1.5 rounded-full mr-3">
                       <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
                     </span>
-                    <span className="font-medium">Direct from verified suppliers (ACI, Syngenta)</span>
+                    <span className="font-medium">{t('contact.point1')}</span>
                   </li>
                   <li className="flex items-center">
                     <span className="bg-green-500 p-1.5 rounded-full mr-3">
                       <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
                     </span>
-                    <span className="font-medium">Baki (Credit) system available for harvest time</span>
+                    <span className="font-medium">{t('contact.point2')}</span>
                   </li>
                   <li className="flex items-center">
                     <span className="bg-green-500 p-1.5 rounded-full mr-3">
                       <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
                     </span>
-                    <span className="font-medium">Fast delivery right to your village</span>
+                    <span className="font-medium">{t('contact.point3')}</span>
                   </li>
                 </ul>
               </div>
             </div>
 
-            {/* RIGHT SIDE: Contact Information */}
             <div className="p-10 lg:p-16 bg-white flex flex-col justify-center">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">Get in Touch</h2>
-              <p className="text-gray-500 mb-8">Have questions about a product or your order? We are here to help.</p>
-
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">{t('contact.getInTouch')}</h2>
+              <p className="text-gray-500 mb-8">{t('contact.getInTouchDesc')}</p>
               <div className="space-y-6">
-                {/* Phone Card */}
                 <div className="flex items-start p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-white hover:shadow-md transition group cursor-default">
                   <div className="bg-blue-100 text-blue-600 p-3 rounded-lg mr-4 group-hover:bg-blue-600 group-hover:text-white transition">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
@@ -64,12 +57,11 @@ export default function Contact() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-800">Call Us Directly</h3>
+                    <h3 className="font-bold text-gray-800">{t('contact.callUs')}</h3>
                     <p className="text-gray-600 font-medium mt-1">{info.phone}</p>
                   </div>
                 </div>
 
-                {/* Email Card */}
                 <div className="flex items-start p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-white hover:shadow-md transition group cursor-default">
                   <div className="bg-green-100 text-green-600 p-3 rounded-lg mr-4 group-hover:bg-green-600 group-hover:text-white transition">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
@@ -77,12 +69,11 @@ export default function Contact() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-800">Email Support</h3>
+                    <h3 className="font-bold text-gray-800">{t('contact.emailSupport')}</h3>
                     <p className="text-gray-600 font-medium mt-1">{info.email}</p>
                   </div>
                 </div>
 
-                {/* Address Card */}
                 <div className="flex items-start p-4 rounded-xl border border-gray-100 bg-gray-50 hover:bg-white hover:shadow-md transition group cursor-default">
                   <div className="bg-orange-100 text-orange-600 p-3 rounded-lg mr-4 group-hover:bg-orange-600 group-hover:text-white transition">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6">
@@ -91,27 +82,20 @@ export default function Contact() {
                     </svg>
                   </div>
                   <div>
-                    <h3 className="font-bold text-gray-800">Our Location</h3>
+                    <h3 className="font-bold text-gray-800">{t('contact.ourLocation')}</h3>
                     <p className="text-gray-600 font-medium mt-1">{info.address}</p>
                   </div>
                 </div>
               </div>
 
-              {/* WhatsApp Button */}
               {info.whatsapp && (
                 <div className="mt-8 pt-8 border-t border-gray-100">
-                  <a 
-                    href={`https://wa.me/${info.whatsapp.replace(/\D/g,'')}`} 
-                    target="_blank" 
-                    rel="noreferrer" 
-                    className="w-full flex justify-center items-center bg-[#25D366] text-white font-bold py-3 rounded-lg hover:bg-[#20b858] transition shadow-sm"
-                  >
-                    Message us on WhatsApp
+                  <a href={`https://wa.me/${info.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noreferrer" className="w-full flex justify-center items-center bg-[#25D366] text-white font-bold py-3 rounded-lg hover:bg-[#20b858] transition shadow-sm">
+                    {t('contact.whatsappBtn')}
                   </a>
                 </div>
               )}
             </div>
-            
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react'; // Added useRef
+import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 
 export default function AdminProducts({ onBack }: { onBack: () => void }) {
@@ -7,6 +7,7 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
     name: '',
     category: 'fertilizer',
     description: '',
+    descriptionBn: '', // NEW
     supplier: '',
     size: '1 bigha',
     price: 0,
@@ -15,8 +16,6 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
   });
   const [image, setImage] = useState<File | null>(null);
   const [message, setMessage] = useState('');
-  
-  // Ref to clear the file input visually
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchProducts = async () => {
@@ -34,9 +33,10 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
       data.append('name', formData.name);
       data.append('category', formData.category);
       data.append('description', formData.description);
+      data.append('descriptionBn', formData.descriptionBn); // NEW
       data.append('supplier', formData.supplier);
       data.append('isCreditEligible', String(formData.isCreditEligible));
-      
+
       const variantsData = [{ size: formData.size, price: Number(formData.price), stock: Number(formData.stock) }];
       data.append('variants', JSON.stringify(variantsData));
 
@@ -45,23 +45,15 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
       await axios.post('/api/products', data, {
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'multipart/form-data' }
       });
-      
+
       setMessage('Product added successfully!');
-      
-      // Reset form fields
-      setFormData({ ...formData, name: '', supplier: '', price: 0, description: '' });
+      setFormData({ ...formData, name: '', supplier: '', price: 0, description: '', descriptionBn: '' });
       setImage(null);
-      
-      // CLEAR THE FILE INPUT VISUALLY
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
+
+      if (fileInputRef.current) fileInputRef.current.value = '';
 
       fetchProducts();
-      
-      // Optional: clear message after 3 seconds
       setTimeout(() => setMessage(''), 3000);
-
     } catch (err: any) {
       setMessage(err.response?.data?.message || 'Failed to add product');
     }
@@ -87,20 +79,12 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
         {message && <div className="bg-green-100 text-green-800 p-4 rounded-lg mb-6">{message}</div>}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
-          
-          {/* Add Product Form (Sticky so it stays visible) */}
           <div className="md:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-200 sticky top-6">
             <h2 className="text-xl font-bold mb-4">Add New Product</h2>
             <form onSubmit={handleAddProduct} className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
-                <input 
-                  type="file" 
-                  ref={fileInputRef} // Attach ref here
-                  accept="image/*" 
-                  onChange={(e) => setImage(e.target.files ? e.target.files[0] : null)} 
-                  className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" 
-                />
+                <input type="file" ref={fileInputRef} accept="image/*" onChange={(e) => setImage(e.target.files ? e.target.files[0] : null)} className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
@@ -115,8 +99,12 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
-                <textarea required value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-3 py-2 border rounded-md" rows={3} placeholder="How to use, benefits, etc." />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description (English)</label>
+                <textarea required value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-3 py-2 border rounded-md" rows={2} placeholder="English description" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Description (Bengali)</label>
+                <textarea required value={formData.descriptionBn} onChange={e => setFormData({...formData, descriptionBn: e.target.value})} className="w-full px-3 py-2 border rounded-md" rows={2} placeholder="বাংলা বর্ণনা" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Supplier</label>
@@ -140,9 +128,8 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
             </form>
           </div>
 
-          {/* Product List with Scrollbar */}
           <div className="md:col-span-2 bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-            <div className="max-h-[600px] overflow-y-auto"> {/* ADDED SCROLLBAR HERE */}
+            <div className="max-h-[600px] overflow-y-auto">
               <table className="w-full text-left border-collapse">
                 <thead className="sticky top-0 bg-gray-100 z-10">
                   <tr className="text-gray-600 text-sm border-b">
@@ -156,7 +143,7 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
                     <tr key={p._id}>
                       <td className="p-4 flex items-center space-x-4">
                         {p.imageUrl ? (
-                           <img src={p.imageUrl} alt={p.name} className="w-12 h-12 rounded object-cover border" />
+                          <img src={p.imageUrl} alt={p.name} className="w-12 h-12 rounded object-cover border" />
                         ) : (
                           <div className="w-12 h-12 rounded bg-gray-200 flex items-center justify-center text-xs text-gray-500">No Img</div>
                         )}
@@ -175,7 +162,6 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
               </table>
             </div>
           </div>
-
         </div>
       </div>
     </div>
