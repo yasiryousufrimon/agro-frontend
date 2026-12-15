@@ -67,6 +67,13 @@ function App() {
     setVisibleCount(prev => prev + 6);
   };
 
+  // Convert numbers to Bengali digits when language is Bengali
+  const formatNumber = (num: number) => {
+    return i18n.language === 'bn' ? num.toLocaleString('bn-BD') : num.toString();
+  };
+
+  const isBn = i18n.language === 'bn';
+
   if (showAuth) return <Auth onBack={goToHome} onLogin={(u) => { setUser(u); setShowAuth(false); }} />;
   if (showAdmin) return <AdminDashboard onBack={goToHome} />;
   if (showAdminProducts) return <AdminProducts onBack={goToHome} />;
@@ -204,7 +211,7 @@ function App() {
             <div className="bg-white p-4 rounded-lg shadow-sm mb-8 flex justify-between items-center border border-gray-200">
               <div className="flex items-center space-x-2">
                 <span className="text-gray-600">{t('shop.cartItems')}:</span>
-                <span className="bg-green-100 text-green-800 font-bold px-3 py-1 rounded-full">{cart.length}</span>
+                <span className="bg-green-100 text-green-800 font-bold px-3 py-1 rounded-full">{formatNumber(cart.length)}</span>
               </div>
               <button onClick={() => setShowCheckout(true)} className="bg-green-600 text-white px-6 py-2 rounded-md font-medium hover:bg-green-700 transition cursor-pointer">
                 {t('shop.goToCheckout')}
@@ -218,19 +225,23 @@ function App() {
                 <div key={p._id} className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-md transition flex flex-col">
                   <div className="h-48 w-full bg-gray-100 border-b cursor-pointer" onClick={() => setSelectedProduct(p)}>
                     {p.imageUrl ? (
-                      <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover" />
+                      <img src={p.imageUrl} alt={isBn ? (p.nameBn || p.name) : p.name} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center text-gray-400">{t('shop.noImage')}</div>
                     )}
                   </div>
                   <div className="p-6 flex-grow flex flex-col justify-between">
                     <div>
-                      <h3 className="text-lg font-bold text-gray-900 mb-2 cursor-pointer hover:text-green-600 transition" onClick={() => setSelectedProduct(p)}>{p.name}</h3>
+                      <h3 className="text-lg font-bold text-gray-900 mb-2 cursor-pointer hover:text-green-600 transition" onClick={() => setSelectedProduct(p)}>
+                        {isBn ? (p.nameBn || p.name) : p.name}
+                      </h3>
                       <p className="text-sm text-gray-500 mb-4">{t('shop.supplier')}: {p.supplier}</p>
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-4">
-                        <span className="text-2xl font-extrabold text-gray-900">{p.variants[0]?.price} {t('shop.currency')}</span>
+                        <span className="text-2xl font-extrabold text-gray-900">
+                          {formatNumber(p.variants[0]?.price)} {t('shop.currency')}
+                        </span>
                         <span className="text-sm text-gray-500">{t('shop.per')} {p.variants[0]?.size}</span>
                       </div>
                       <button onClick={() => addToCart(p, p.variants[0], 1)} className="w-full bg-blue-50 text-blue-700 font-semibold py-2 rounded-lg hover:bg-blue-100 transition cursor-pointer">
@@ -242,7 +253,7 @@ function App() {
               ))}
             </div>
 
-            {/* LOAD MORE BUTTON WITH TRANSLATION */}
+            {/* LOAD MORE BUTTON */}
             {visibleCount < products.length && (
               <div className="mt-12 text-center">
                 <button

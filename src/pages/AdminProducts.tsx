@@ -5,9 +5,10 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
   const [products, setProducts] = useState<any[]>([]);
   const [formData, setFormData] = useState({
     name: '',
+    nameBn: '',           // NEW
     category: 'fertilizer',
     description: '',
-    descriptionBn: '', // NEW
+    descriptionBn: '',    // NEW
     supplier: '',
     size: '1 bigha',
     price: 0,
@@ -31,6 +32,7 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
       const token = localStorage.getItem('token');
       const data = new FormData();
       data.append('name', formData.name);
+      data.append('nameBn', formData.nameBn);               // NEW
       data.append('category', formData.category);
       data.append('description', formData.description);
       data.append('descriptionBn', formData.descriptionBn); // NEW
@@ -47,11 +49,9 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
       });
 
       setMessage('Product added successfully!');
-      setFormData({ ...formData, name: '', supplier: '', price: 0, description: '', descriptionBn: '' });
+      setFormData({ ...formData, name: '', nameBn: '', supplier: '', price: 0, description: '', descriptionBn: '' });
       setImage(null);
-
       if (fileInputRef.current) fileInputRef.current.value = '';
-
       fetchProducts();
       setTimeout(() => setMessage(''), 3000);
     } catch (err: any) {
@@ -87,8 +87,12 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
                 <input type="file" ref={fileInputRef} accept="image/*" onChange={(e) => setImage(e.target.files ? e.target.files[0] : null)} className="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Product Name</label>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Product Name (English)</label>
                 <input type="text" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full px-3 py-2 border rounded-md" placeholder="e.g. Urea Fertilizer" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Product Name (Bengali)</label>
+                <input type="text" required value={formData.nameBn} onChange={e => setFormData({...formData, nameBn: e.target.value})} className="w-full px-3 py-2 border rounded-md" placeholder="যেমন: ইউরিয়া সার" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
@@ -149,7 +153,7 @@ export default function AdminProducts({ onBack }: { onBack: () => void }) {
                         )}
                         <div>
                           <div className="font-bold text-gray-900">{p.name}</div>
-                          <div className="text-sm text-gray-500">{p.supplier}</div>
+                          <div className="text-sm text-gray-500">{p.nameBn || p.supplier}</div>
                         </div>
                       </td>
                       <td className="p-4">{p.variants[0]?.price} BDT</td>
